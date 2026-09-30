@@ -1,27 +1,21 @@
-import adapter.presenter.KegiatanPresenter;
-import adapter.repository.KegiatanRepository;
-import domain.repository.IKegiatanRepository;
-import framework.view.KegiatanView;
-import usecase.KegiatanUseCase;
+import adapter.presenter.ActivityPresenter;
+import adapter.repository.ActivityRepository;
+import domain.repository.IActivityRepository;
+import framework.view.ActivityView;
+import usecase.ActivityUseCase;
 
 /**
- * Composition Root aplikasi Jadwal Kegiatan.
- * Satu-satunya tempat yang mengenal implementasi konkret dari setiap layer,
- * bertugas melakukan wiring dependency (Dependency Injection manual).
+ * Titik masuk aplikasi jadwal kegiatan (Composition Root).
+ * Semua dependency antar layer disusun di sini — satu-satunya tempat
+ * yang mengetahui implementasi konkret dari setiap interface.
  */
 public class App {
     public static void main(String[] args) {
-        IKegiatanRepository kegiatanRepository = new KegiatanRepository();
-        KegiatanUseCase kegiatanUseCase = new KegiatanUseCase(kegiatanRepository);
-        KegiatanPresenter presenter = new KegiatanPresenter();
-        KegiatanView view = new KegiatanView(kegiatanUseCase, presenter);
+        IActivityRepository activityRepository = new ActivityRepository();
+        ActivityUseCase activityUseCase = new ActivityUseCase(activityRepository);
+        ActivityPresenter activityPresenter = new ActivityPresenter();
+        ActivityView activityView = new ActivityView(activityUseCase, activityPresenter);
 
-        view.show();
-        framework.util.OutputUtil.flush();
-    }
-
-    /** Dijalankan sebelum main(): siapkan buffer output. */
-    static {
-        framework.util.OutputUtil.install();
+        activityView.show();
     }
 }

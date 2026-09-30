@@ -4,18 +4,13 @@ import domain.repository.ITransactionRepository;
 import framework.view.FinanceView;
 import usecase.FinanceUseCase;
 
-/**
- * Composition Root aplikasi Catatan Keuangan.
- * Satu-satunya tempat yang mengenal implementasi konkret dari setiap layer,
- * bertugas melakukan wiring dependency (Dependency Injection manual).
- */
+/** Composition Root aplikasi catatan keuangan. */
 public class App {
     public static void main(String[] args) {
-        ITransactionRepository transactionRepository = new TransactionRepository();
-        FinanceUseCase financeUseCase = new FinanceUseCase(transactionRepository);
+        ITransactionRepository repository = new TransactionRepository();
+        FinanceUseCase useCase = new FinanceUseCase(repository);
         FinancePresenter presenter = new FinancePresenter();
-        FinanceView view = new FinanceView(financeUseCase, presenter);
-
+        FinanceView view = new FinanceView(useCase, presenter);
         view.show();
     }
 }

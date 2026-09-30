@@ -5,17 +5,25 @@ import framework.view.GuestView;
 import usecase.GuestUseCase;
 
 /**
- * Composition Root aplikasi Buku Tamu.
- * Satu-satunya tempat yang mengenal implementasi konkret dari setiap layer,
- * bertugas melakukan wiring dependency (Dependency Injection manual).
+ * Titik masuk aplikasi (Composition Root).
+ * Semua dependency antar layer disusun di sini — satu-satunya tempat
+ * yang mengetahui implementasi konkret dari setiap interface.
  */
 public class App {
     public static void main(String[] args) {
+        // Layer adapter: implementasi konkret repository (penyimpanan in-memory)
         IGuestRepository guestRepository = new GuestRepository();
-        GuestUseCase guestUseCase = new GuestUseCase(guestRepository);
-        GuestPresenter presenter = new GuestPresenter();
-        GuestView view = new GuestView(guestUseCase, presenter);
 
-        view.show();
+        // Layer usecase: logika bisnis, hanya bergantung pada interface repository
+        GuestUseCase guestUseCase = new GuestUseCase(guestRepository);
+
+        // Layer adapter: presenter untuk memformat output ke layar
+        GuestPresenter guestPresenter = new GuestPresenter();
+
+        // Layer framework: UI konsol yang menerima input user
+        GuestView guestView = new GuestView(guestUseCase, guestPresenter);
+
+        // Menjalankan loop menu utama aplikasi
+        guestView.show();
     }
 }

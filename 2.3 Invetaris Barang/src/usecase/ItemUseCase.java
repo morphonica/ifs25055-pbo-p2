@@ -1,121 +1,70 @@
 package usecase;
 
 import domain.entity.Item;
+import domain.entity.SortOption;
 import domain.repository.IItemRepository;
-
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
-import java.util.Optional;
 
+/**
+ * Use case yang menangani logika bisnis aplikasi inventaris barang.
+ * Tidak melakukan I/O — hanya memproses data dan mengembalikan hasil
+ * ke layer presenter/view.
+ */
 public class ItemUseCase {
-
+    /** Port repository yang di-inject dari luar (Dependency Inversion). */
     private final IItemRepository itemRepository;
 
-    public ItemUseCase(
-            IItemRepository itemRepository
-    ) {
+    public ItemUseCase(IItemRepository itemRepository) {
         this.itemRepository = itemRepository;
     }
 
+    /** Mengambil semua barang. */
     public List<Item> getAllItems() {
         return itemRepository.findAll();
     }
 
-    public Item addItem(
-            String name,
-            int quantity,
-            String category
-    ) {
-        return itemRepository.save(
-                name,
-                quantity,
-                category
-        );
+    /** Menambahkan barang baru dan mengembalikan entity yang tersimpan. */
+    public Item addItem(String name, int quantity, String category) {
+        return itemRepository.save(name, quantity, category);
     }
 
-    public boolean updateStock(
-            int id,
-            Integer quantity
-    ) {
-        Optional<Item> item =
-                itemRepository.findById(id);
-
-        if (item.isEmpty()) {
+    /**
+     * Mengubah stok barang berdasarkan ID.
+     * Jika quantity bernilai null, stok tidak diubah (update parsial).
+     *
+     * @return true jika barang ditemukan
+     */
+    public boolean updateStock(int id, Integer quantity) {
+        if (itemRepository.findById(id).isEmpty()) {
             return false;
         }
-
         if (quantity != null) {
-            itemRepository.updateQuantity(
-                    id,
-                    quantity
-            );
+            itemRepository.updateQuantity(id, quantity);
         }
-
         return true;
     }
 
+    /** Menghapus barang berdasarkan ID. */
     public boolean removeItem(int id) {
         return itemRepository.deleteById(id);
     }
 
-    public List<Item> searchItems(
-            String keyword
-    ) {
-        String lowerKeyword =
-                keyword.toLowerCase();
-
-        return itemRepository.findAll()
-                .stream()
-                .filter(
-                    item ->
-                        item.getName()
-                            .toLowerCase()
-                            .contains(lowerKeyword)
-                )
+    /** Mencari barang yang namanya mengandung kata kunci (case-insensitive). */
+    public List<Item> searchItems(String keyword) {
+        String lowerKeyword = keyword.toLowerCase();
+        return itemRepository.findAll().stream()
+                .filter(item -> item.getName().toLowerCase().contains(lowerKeyword))
                 .toList();
     }
 
-    public List<Item> sortItems(
-            int option
-    ) {
-        List<Item> items =
-                new ArrayList<>(
-                        itemRepository.findAll()
-                );
-
-        Comparator<Item> comparator =
-                switch (option) {
-
-                    case 1 ->
-                        Comparator.comparing(
-                            Item::getName,
-                            String.CASE_INSENSITIVE_ORDER
-                        );
-
-                    case 2 ->
-                        Comparator.comparing(
-                            Item::getName,
-                            String.CASE_INSENSITIVE_ORDER
-                        ).reversed();
-
-                    case 3 ->
-                        Comparator.comparingInt(
-                            Item::getQuantity
-                        );
-
-                    case 4 ->
-                        Comparator.comparingInt(
-                            Item::getQuantity
-                        ).reversed();
-
-                    default -> null;
-                };
-
-        if (comparator != null) {
-            items.sort(comparator);
-        }
-
+    /**
+     * Mengembalikan salinan daftar barang yang sudah diurutkan, tanpa mengubah
+     * urutan data asli di penyimpanan.
+     */
+    public List<Item> sortItems(SortOption option) {
+        List<Item> items = new ArrayList<>(itemRepository.findAll());
+        items.sort(option.comparator());
         return items;
     }
 }
